@@ -8,6 +8,13 @@ const timerEl = document.getElementById("timer");
 const bestEl = document.getElementById("best");
 const difficultyEl = document.getElementById("difficulty");
 const btnNew = document.getElementById("btnNew");
+const btnStartGame = document.getElementById("btnStartGame");
+const btnCancelNew = document.getElementById("btnCancelNew");
+const newGameModal = document.getElementById("newGameModal");
+const newGameMessage = document.getElementById("newGameMessage");
+const pauseModal = document.getElementById("pauseModal");
+const btnResume = document.getElementById("btnResume");
+const btnRestart = document.getElementById("btnRestart");
 const btnHint = document.getElementById("btnHint");
 const btnPause = document.getElementById("btnPause");
 const btnTheme = document.getElementById("btnTheme");
@@ -202,6 +209,7 @@ async function apiPost(url, data){
 function setLoadingUi(isLoading){
   loadingGame = isLoading;
   btnNew.disabled = isLoading;
+  btnStartGame.disabled = isLoading;
   difficultyEl.disabled = isLoading;
   btnHint.disabled = isLoading || !currentState || currentState.over;
   btnPause.disabled = isLoading || !currentState || currentState.over;
@@ -343,8 +351,46 @@ function render(state){
   setLoadingUi(loadingGame);
 }
 
+function openNewGameModal(){
+  if(loadingGame || newGameModal.open) return;
+  newGameMessage.textContent = "";
+  newGameMessage.classList.remove("is-visible");
+  newGameModal.showModal();
+}
+
+function openPauseModal(){
+  if(!currentState || currentState.over || loadingGame) return;
+  if(paused){
+    if(!pauseModal.open) pauseModal.showModal();
+    return;
+  }
+  paused = true;
+  boardEl.classList.add("paused");
+  setStatus("Pausa activa");
+  playSound("pause");
+  pauseModal.showModal();
+}
+
+function resumeGame(){
+  if(!currentState || currentState.over) return;
+  paused = false;
+  if(pauseModal.open) pauseModal.close();
+  boardEl.classList.remove("paused");
+  setStatus("En juego");
+  playSound("resume");
+  btnPause.focus();
+}
+
+async function restartFromPause(){
+  if(pauseModal.open) pauseModal.close();
+  paused = false;
+  await newGame();
+}
+
 async function newGame(){
   if(loadingGame) return;
+  newGameMessage.textContent = "";
+  newGameMessage.classList.remove("is-visible");
   setStatus("Creando partida…");
   setLoadingUi(true);
   elapsedSeconds = 0;
@@ -357,12 +403,17 @@ async function newGame(){
   try{
     const json = await apiPost("/api/new", { difficulty: difficultyEl.value });
     render(json.state);
+    if(newGameModal.open) newGameModal.close();
+    if(pauseModal.open) pauseModal.close();
     btnNew.textContent = "Nueva partida";
     closeMenu();
     playSound("start");
     startTimer();
   }catch(err){
-    setStatus(`No se pudo iniciar: ${err.message}`);
+    const message = `No se pudo iniciar: ${err.message}`;
+    newGameMessage.textContent = message;
+    newGameMessage.classList.add("is-visible");
+    setStatus(message);
   }finally{
     setLoadingUi(false);
   }
@@ -412,12 +463,7 @@ function describeCell(cell){
 }
 
 function togglePause(){
-  if(!currentState || currentState.over) return;
-  paused = !paused;
-  playSound(paused ? "pause" : "resume");
-  btnPause.textContent = paused ? "Reanudar" : "Pausar";
-  setStatus(paused ? "Pausa activa" : "En juego");
-  render(currentState);
+  openPauseModal();
 }
 
 function askHint(){
@@ -441,7 +487,16 @@ function askHint(){
   }
 }
 
-btnNew.addEventListener("click", () => { newGame().catch((err) => setStatus(err.message)); });
+btnNew.addEventListener("click", () => openNewGameModal());
+btnStartGame.addEventListener("click", () => { newGame().catch((err) => setStatus(err.message)); });
+btnCancelNew.addEventListener("click", () => newGameModal.close());
+btnPause.addEventListener("click", () => openPauseModal());
+btnResume.addEventListener("click", () => resumeGame());
+btnRestart.addEventListener("click", () => { restartFromPause().catch((err) => setStatus(err.message)); });
+pauseModal.addEventListener("cancel", (event) => {
+  event.preventDefault();
+  resumeGame();
+});
 menuToggle.addEventListener("click", () => {
   const isOpen = navActions.classList.toggle("is-open");
   menuToggle.setAttribute("aria-expanded", String(isOpen));
@@ -451,7 +506,6 @@ navActions.addEventListener("click", (event) => {
   if(event.target.closest("button")) closeMenu();
 });
 btnHint.addEventListener("click", () => askHint());
-btnPause.addEventListener("click", () => togglePause());
 btnSound.addEventListener("click", () => toggleSound());
 btnTheme.addEventListener("click", () => toggleTheme());
 document.addEventListener("pointerdown", unlockAudio, { capture: true });
@@ -475,8 +529,8 @@ if(typeof ResizeObserver !== "undefined"){
 window.addEventListener("keydown", (ev) => {
   if(ev.key === "Escape") closeMenu();
   if(ev.key.toLowerCase() === "h") askHint();
-  if(ev.key.toLowerCase() === "n") newGame().catch((err) => setStatus(err.message));
-  if(ev.key.toLowerCase() === "p") togglePause();
+  if(ev.key.toLowerCase() === "n") openNewGameModal();
+  if(ev.key.toLowerCase() === "p") openPauseModal();
   if(ev.key.toLowerCase() === "t") toggleTheme();
 });
 

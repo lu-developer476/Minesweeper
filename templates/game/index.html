@@ -19,27 +19,55 @@
           </div>
         </div>
 
-        <div class="select">
-          <label for="difficulty" class="difficulty-label">Dificultad</label>
-          <select id="difficulty">
-            <option value="inexperto">Inexperto (8×8 · 8)</option>
-            <option value="normal">Normal (9×9 · 10)</option>
-            <option value="complejo" selected>Complejo (16×16 · 40)</option>
-            <option value="dificil">Difícil (16×30 · 99)</option>
-            <option value="pesadilla">Pesadilla (18×30 · 120)</option>
-          </select>
-        </div>
-
         <button id="menuToggle" class="menu-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="navActions"><span></span><span></span><span></span></button>
 
         <div id="navActions" class="nav-actions">
-          <button id="btnNew" class="btn">Empezar partida</button>
+          <button id="btnNew" class="btn">Nueva partida</button>
           <button id="btnHint" class="btn btn-soft">Pista IA</button>
           <button id="btnPause" class="btn btn-soft">Pausar</button>
           <button id="btnSound" class="btn btn-soft" type="button" aria-label="Desactivar sonido" aria-pressed="true">Sonido: Sí</button>
           <button id="btnTheme" class="btn btn-soft" aria-label="Alternar tema">Tema</button>
         </div>
       </nav>
+
+      <dialog id="newGameModal" class="game-modal" aria-labelledby="newGameTitle">
+        <div class="modal-content">
+          <div class="modal-heading">
+            <span class="modal-kicker">MINESWEEPER</span>
+            <h2 id="newGameTitle" class="modal-title">Nueva partida</h2>
+            <p class="modal-description">Elegí la dificultad para configurar el tablero.</p>
+          </div>
+          <div class="modal-field">
+            <label for="difficulty" class="difficulty-label">Dificultad</label>
+            <select id="difficulty">
+              <option value="inexperto">Inexperto (8×8 · 8)</option>
+              <option value="normal">Normal (9×9 · 10)</option>
+              <option value="complejo" selected>Complejo (16×16 · 40)</option>
+              <option value="dificil">Difícil (16×30 · 99)</option>
+              <option value="pesadilla">Pesadilla (18×30 · 120)</option>
+            </select>
+          </div>
+          <p id="newGameMessage" class="modal-message" role="alert"></p>
+          <div class="modal-actions">
+            <button id="btnCancelNew" class="btn btn-soft" type="button">Cancelar</button>
+            <button id="btnStartGame" class="btn" type="button">Empezar partida</button>
+          </div>
+        </div>
+      </dialog>
+
+      <dialog id="pauseModal" class="game-modal" aria-labelledby="pauseTitle">
+        <div class="modal-content">
+          <div class="modal-heading">
+            <span class="modal-kicker">PARTIDA EN PAUSA</span>
+            <h2 id="pauseTitle" class="modal-title">¿Qué querés hacer?</h2>
+            <p class="modal-description">El cronómetro está detenido.</p>
+          </div>
+          <div class="modal-actions">
+            <button id="btnResume" class="btn btn-soft" type="button">Reanudar</button>
+            <button id="btnRestart" class="btn" type="button">Reiniciar</button>
+          </div>
+        </div>
+      </dialog>
 
       <section class="panel">
         <div class="stats">
@@ -76,7 +104,7 @@
             <div class="empty-state">
               <span class="empty-icon" aria-hidden="true">✣</span>
               <strong>Prepará tu partida</strong>
-              <span>Elegí una dificultad y presioná <b>Empezar partida</b> para comenzar.</span>
+              <span>Presioná <b>Nueva partida</b>, elegí una dificultad y comenzá a jugar.</span>
             </div>
           </div>
         </div>
