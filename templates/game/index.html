@@ -87,7 +87,6 @@
         if (parts.length === 2) return parts.pop().split(';').shift();
       }
       const CSRF_TOKEN = getCookie('csrftoken');
-      document.getElementById('year').textContent = new Date().getFullYear();
     </script>
     <script src="{% static 'js/app.js' %}"></script>
   </body>
