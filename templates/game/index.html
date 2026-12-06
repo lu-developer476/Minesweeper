@@ -11,32 +11,33 @@
   </head>
   <body>
     <main class="shell">
-      <header class="topbar">
+      <nav class="topbar" aria-label="Navegación del juego">
         <div class="brand">
           <div class="logo" aria-hidden="true"></div>
-          <div>
+          <div class="brand-copy">
             <h1>Minesweeper</h1>
+            <p class="subtitle">Buscaminas</p>
           </div>
         </div>
 
-        <div class="controls">
-          <div class="select">
-            <label for="difficulty" class="difficulty-label">Dificultad</label>
-            <select id="difficulty">
-              <option value="inexperto">Inexperto (8×8 · 8)</option>
-              <option value="normal">Normal (9×9 · 10)</option>
-              <option value="complejo" selected>Complejo (16×16 · 40)</option>
-              <option value="dificil">Difícil (16×30 · 99)</option>
-              <option value="pesadilla">Pesadilla (18×30 · 120)</option>
-            </select>
-          </div>
+        <div class="select">
+          <label for="difficulty" class="difficulty-label">Dificultad</label>
+          <select id="difficulty">
+            <option value="inexperto">Inexperto (8×8 · 8)</option>
+            <option value="normal">Normal (9×9 · 10)</option>
+            <option value="complejo" selected>Complejo (16×16 · 40)</option>
+            <option value="dificil">Difícil (16×30 · 99)</option>
+            <option value="pesadilla">Pesadilla (18×30 · 120)</option>
+          </select>
+        </div>
 
+        <div class="nav-actions">
           <button id="btnNew" class="btn">Nueva partida</button>
           <button id="btnHint" class="btn btn-soft">Pista IA</button>
           <button id="btnPause" class="btn btn-soft">Pausar</button>
           <button id="btnTheme" class="btn btn-soft" aria-label="Alternar tema">Tema</button>
         </div>
-      </header>
+      </nav>
 
       <section class="panel">
         <div class="stats">
@@ -69,7 +70,13 @@
         </div>
 
         <div class="board-wrap">
-          <div id="board" class="board" role="grid" aria-label="Tablero de buscaminas" tabindex="0"></div>
+          <div id="board" class="board is-idle" role="grid" aria-label="Tablero de buscaminas" tabindex="0">
+            <div class="empty-state">
+              <span class="empty-icon" aria-hidden="true">✣</span>
+              <strong>Prepará tu partida</strong>
+              <span>Elegí una dificultad y presioná <b>Nueva partida</b> para empezar.</span>
+            </div>
+          </div>
         </div>
       </section>
 

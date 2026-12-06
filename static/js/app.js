@@ -105,8 +105,8 @@ function setLoadingUi(isLoading){
   loadingGame = isLoading;
   btnNew.disabled = isLoading;
   difficultyEl.disabled = isLoading;
-  btnHint.disabled = isLoading;
-  btnPause.disabled = isLoading;
+  btnHint.disabled = isLoading || !currentState || currentState.over;
+  btnPause.disabled = isLoading || !currentState || currentState.over;
 }
 
 function neighbors(r, c, rows, cols){
@@ -152,6 +152,7 @@ function getAiHint(state){
 
 function render(state){
   currentState = state;
+  boardEl.classList.remove("is-idle");
   minesEl.textContent = state.mines;
   flagsEl.textContent = state.flaggedCount;
   remainingEl.textContent = state.remainingMines ?? Math.max(0, state.mines - state.flaggedCount);
@@ -240,6 +241,7 @@ function render(state){
       boardEl.appendChild(el);
     }
   }
+  setLoadingUi(loadingGame);
 }
 
 async function newGame(){
@@ -329,7 +331,10 @@ btnNew.addEventListener("click", () => { newGame().catch((err) => setStatus(err.
 btnHint.addEventListener("click", () => askHint());
 btnPause.addEventListener("click", () => togglePause());
 btnTheme.addEventListener("click", () => toggleTheme());
-difficultyEl.addEventListener("change", () => { newGame().catch((err) => setStatus(err.message)); });
+difficultyEl.addEventListener("change", () => {
+  renderBestTime();
+  setStatus(currentState ? "Dificultad seleccionada. Iniciá una nueva partida para aplicarla." : "Listo para comenzar");
+});
 
 window.addEventListener("resize", () => {
   if(currentState) fitBoardToViewport(currentState);
@@ -345,4 +350,5 @@ window.addEventListener("keydown", (ev) => {
 const savedTheme = localStorage.getItem("theme");
 if(savedTheme) document.body.dataset.theme = savedTheme;
 renderBestTime();
-newGame().catch((err) => setStatus(err.message));
+setStatus("Listo");
+setLoadingUi(false);
