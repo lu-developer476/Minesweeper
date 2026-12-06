@@ -155,15 +155,14 @@ function stopTimerAndPersistIfNeeded(){
 function fitBoardToViewport(state){
   const wrapper = boardEl.parentElement;
   const wrapperRect = wrapper?.getBoundingClientRect();
+  // Derive the cell size from available width only. Board height changes as
+  // content is revealed, so using its vertical space here caused size drift.
   const horizontalBudget = Math.max(260, Math.floor(wrapperRect?.width || window.innerWidth - 34));
-  const verticalBudget = Math.max(220, Math.floor(wrapperRect?.height || window.innerHeight - 255));
   const gap = window.innerWidth <= 420 ? 3 : 4;
   const boardPadding = 14;
   const maxByWidth = Math.floor((horizontalBudget - boardPadding - (state.cols - 1) * gap) / state.cols);
-  const maxByHeight = Math.floor((verticalBudget - boardPadding - (state.rows - 1) * gap) / state.rows);
   const desktopCap = window.innerWidth >= 1200 ? 32 : 30;
-  const ideal = Math.min(desktopCap, maxByWidth, maxByHeight);
-  const cellSize = Math.max(window.innerWidth <= 420 ? 13 : 14, ideal);
+  const cellSize = Math.max(window.innerWidth <= 420 ? 13 : 14, Math.min(desktopCap, maxByWidth));
   document.documentElement.style.setProperty("--cell-size", `${cellSize}px`);
   document.documentElement.style.setProperty("--cell-gap", `${gap}px`);
 }
@@ -265,6 +264,7 @@ function render(state){
 
   fitBoardToViewport(state);
   boardEl.style.gridTemplateColumns = `repeat(${state.cols}, var(--cell-size))`;
+  boardEl.style.gridTemplateRows = `repeat(${state.rows}, var(--cell-size))`;
 
   boardEl.innerHTML = "";
   for(const row of state.grid){
