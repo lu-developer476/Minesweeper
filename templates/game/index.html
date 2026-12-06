@@ -31,8 +31,10 @@
           </select>
         </div>
 
-        <div class="nav-actions">
-          <button id="btnNew" class="btn">Nueva partida</button>
+        <button id="menuToggle" class="menu-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="navActions"><span></span><span></span><span></span></button>
+
+        <div id="navActions" class="nav-actions">
+          <button id="btnNew" class="btn">Empezar partida</button>
           <button id="btnHint" class="btn btn-soft">Pista IA</button>
           <button id="btnPause" class="btn btn-soft">Pausar</button>
           <button id="btnTheme" class="btn btn-soft" aria-label="Alternar tema">Tema</button>
@@ -74,7 +76,7 @@
             <div class="empty-state">
               <span class="empty-icon" aria-hidden="true">✣</span>
               <strong>Prepará tu partida</strong>
-              <span>Elegí una dificultad y presioná <b>Nueva partida</b> para empezar.</span>
+              <span>Elegí una dificultad y presioná <b>Empezar partida</b> para comenzar.</span>
             </div>
           </div>
         </div>

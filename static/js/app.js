@@ -11,6 +11,8 @@ const btnNew = document.getElementById("btnNew");
 const btnHint = document.getElementById("btnHint");
 const btnPause = document.getElementById("btnPause");
 const btnTheme = document.getElementById("btnTheme");
+const menuToggle = document.getElementById("menuToggle");
+const navActions = document.getElementById("navActions");
 
 let currentState = null;
 let timer = null;
@@ -18,6 +20,12 @@ let elapsedSeconds = 0;
 let hintCell = null;
 let loadingGame = false;
 let paused = false;
+
+function closeMenu(){
+  navActions.classList.remove("is-open");
+  menuToggle.setAttribute("aria-expanded", "false");
+  menuToggle.setAttribute("aria-label", "Abrir menú");
+}
 
 function setStatus(text){
   statusEl.textContent = text;
@@ -258,6 +266,8 @@ async function newGame(){
   try{
     const json = await apiPost("/api/new", { difficulty: difficultyEl.value });
     render(json.state);
+    btnNew.textContent = "Nueva partida";
+    closeMenu();
     startTimer();
   }catch(err){
     setStatus(`No se pudo iniciar: ${err.message}`);
@@ -328,6 +338,14 @@ function askHint(){
 }
 
 btnNew.addEventListener("click", () => { newGame().catch((err) => setStatus(err.message)); });
+menuToggle.addEventListener("click", () => {
+  const isOpen = navActions.classList.toggle("is-open");
+  menuToggle.setAttribute("aria-expanded", String(isOpen));
+  menuToggle.setAttribute("aria-label", isOpen ? "Cerrar menú" : "Abrir menú");
+});
+navActions.addEventListener("click", (event) => {
+  if(event.target.closest("button")) closeMenu();
+});
 btnHint.addEventListener("click", () => askHint());
 btnPause.addEventListener("click", () => togglePause());
 btnTheme.addEventListener("click", () => toggleTheme());
@@ -341,6 +359,7 @@ window.addEventListener("resize", () => {
 });
 
 window.addEventListener("keydown", (ev) => {
+  if(ev.key === "Escape") closeMenu();
   if(ev.key.toLowerCase() === "h") askHint();
   if(ev.key.toLowerCase() === "n") newGame().catch((err) => setStatus(err.message));
   if(ev.key.toLowerCase() === "p") togglePause();
