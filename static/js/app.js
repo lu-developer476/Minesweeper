@@ -154,15 +154,21 @@ function stopTimerAndPersistIfNeeded(){
 
 function fitBoardToViewport(state){
   const wrapper = boardEl.parentElement;
-  const wrapperRect = wrapper?.getBoundingClientRect();
-  // Derive the cell size from available width only. Board height changes as
-  // content is revealed, so using its vertical space here caused size drift.
-  const horizontalBudget = Math.max(260, Math.floor(wrapperRect?.width || window.innerWidth - 34));
-  const gap = window.innerWidth <= 420 ? 3 : 4;
-  const boardPadding = 14;
-  const maxByWidth = Math.floor((horizontalBudget - boardPadding - (state.cols - 1) * gap) / state.cols);
-  const desktopCap = window.innerWidth >= 1200 ? 32 : 30;
-  const cellSize = Math.max(window.innerWidth <= 420 ? 13 : 14, Math.min(desktopCap, maxByWidth));
+  if(!wrapper || !state?.rows || !state?.cols) return;
+
+  const wrapperRect = wrapper.getBoundingClientRect();
+  const wrapperStyle = window.getComputedStyle(wrapper);
+  const horizontalPadding = parseFloat(wrapperStyle.paddingLeft) + parseFloat(wrapperStyle.paddingRight);
+  const verticalPadding = parseFloat(wrapperStyle.paddingTop) + parseFloat(wrapperStyle.paddingBottom);
+  const availableWidth = Math.max(0, wrapperRect.width - horizontalPadding);
+  const availableHeight = Math.max(0, wrapperRect.height - verticalPadding);
+
+  const gap = window.innerWidth <= 420 ? 2 : window.innerWidth <= 720 ? 3 : 4;
+  const boardChrome = 14; // 6px inner padding on each side + 2px border
+  const maxByWidth = Math.floor((availableWidth - boardChrome - (state.cols - 1) * gap) / state.cols);
+  const maxByHeight = Math.floor((availableHeight - boardChrome - (state.rows - 1) * gap) / state.rows);
+  const cellSize = Math.max(6, Math.min(maxByWidth, maxByHeight));
+
   document.documentElement.style.setProperty("--cell-size", `${cellSize}px`);
   document.documentElement.style.setProperty("--cell-gap", `${gap}px`);
 }
@@ -458,6 +464,13 @@ difficultyEl.addEventListener("change", () => {
 window.addEventListener("resize", () => {
   if(currentState) fitBoardToViewport(currentState);
 });
+
+if(typeof ResizeObserver !== "undefined"){
+  const boardResizeObserver = new ResizeObserver(() => {
+    if(currentState) fitBoardToViewport(currentState);
+  });
+  boardResizeObserver.observe(boardEl.parentElement);
+}
 
 window.addEventListener("keydown", (ev) => {
   if(ev.key === "Escape") closeMenu();
