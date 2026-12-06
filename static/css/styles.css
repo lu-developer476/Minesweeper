@@ -55,7 +55,7 @@ body{
 /* Barra de navegación */
 .topbar{
   display:grid;
-  grid-template-columns:minmax(180px,1fr) minmax(0,4fr);
+  grid-template-columns:minmax(0,1fr) auto;
   align-items:center;
   gap:12px;
   width:100%;
@@ -436,58 +436,62 @@ h1{margin:0;font-size:clamp(20px,3vw,30px);line-height:1}
 }
 
 
-/* Controles compactos del navbar */
+/* Navbar: marca a la izquierda y controles compactos a la derecha */
 .nav-actions{
   display:flex;
   align-items:center;
-  justify-content:space-between;
-  gap:8px;
+  justify-content:flex-end;
+  justify-self:end;
+  gap:7px;
+  width:auto;
+  min-width:0;
 }
 .nav-actions > .btn{
   flex:0 0 auto;
   width:auto;
   min-width:0;
   min-height:38px;
-  padding:7px 10px;
+  padding:7px 9px;
   white-space:nowrap;
+  line-height:1.1;
 }
-.pause-control{
-  display:inline-flex;
-  flex:0 0 auto;
-  align-items:stretch;
-  min-width:0;
-  overflow:hidden;
-  border:1px solid var(--line);
-  border-radius:12px;
-  background:transparent;
-}
-.pause-control .btn{
-  width:auto;
-  min-width:0;
-  min-height:38px;
-  padding:7px 10px;
-  border:0;
-  border-radius:0;
-  box-shadow:none;
-  white-space:nowrap;
-}
-.pause-control #btnPause{border-right:1px solid var(--line)}
-.pause-control .sound-toggle{padding-inline:9px}
+.nav-actions > #btnNew{padding-inline:10px}
 @media (max-width:1024px){
   .nav-actions{display:none}
   .nav-actions.is-open{
     display:grid;
+    justify-self:stretch;
     grid-template-columns:repeat(2,minmax(0,1fr));
     align-items:stretch;
     justify-content:initial;
+    width:100%;
+    gap:8px;
   }
-  .nav-actions > .btn{width:100%}
-  .pause-control{width:100%}
-  .pause-control .btn{flex:1 1 auto}
-}
-@media (max-width:720px){
-  .nav-actions.is-open{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .nav-actions > .btn{
+    width:100%;
+    min-height:42px;
+    padding:8px 10px;
+    white-space:normal;
+  }
 }
 @media (max-width:420px){
   .nav-actions.is-open{grid-template-columns:1fr}
+}
+
+/* Control de sonido disponible dentro del modal de pausa */
+.pause-sound-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:12px 13px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:var(--card2);
+}
+.pause-sound-label{font-size:13px;font-weight:700;color:var(--text)}
+.pause-sound-row .sound-toggle{
+  flex:0 0 auto;
+  min-height:36px;
+  padding:7px 12px;
 }

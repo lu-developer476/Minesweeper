@@ -24,10 +24,7 @@
         <div id="navActions" class="nav-actions">
           <button id="btnNew" class="btn">Nueva partida</button>
           <button id="btnHint" class="btn btn-soft">Pista IA</button>
-          <div class="pause-control" role="group" aria-label="Pausa y sonido">
-            <button id="btnPause" class="btn btn-soft" type="button">Pausar</button>
-            <button id="btnSound" class="btn btn-soft sound-toggle" type="button" aria-label="Desactivar sonido" aria-pressed="true">Sonido: Sí</button>
-          </div>
+          <button id="btnPause" class="btn btn-soft" type="button">Pausar</button>
           <button id="btnTheme" class="btn btn-soft" aria-label="Alternar tema">Tema</button>
         </div>
       </nav>
@@ -63,6 +60,10 @@
             <span class="modal-kicker">PARTIDA EN PAUSA</span>
             <h2 id="pauseTitle" class="modal-title">¿Qué querés hacer?</h2>
             <p class="modal-description">El cronómetro está detenido.</p>
+          </div>
+          <div class="pause-sound-row">
+            <span class="pause-sound-label">Sonido del juego</span>
+            <button id="btnSound" class="btn btn-soft sound-toggle" type="button" aria-label="Desactivar sonido" aria-pressed="true">Sonido: Sí</button>
           </div>
           <div class="modal-actions">
             <button id="btnResume" class="btn btn-soft" type="button">Reanudar</button>
