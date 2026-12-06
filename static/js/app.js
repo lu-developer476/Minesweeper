@@ -11,6 +11,7 @@ const btnNew = document.getElementById("btnNew");
 const btnHint = document.getElementById("btnHint");
 const btnPause = document.getElementById("btnPause");
 const btnTheme = document.getElementById("btnTheme");
+const btnSound = document.getElementById("btnSound");
 const menuToggle = document.getElementById("menuToggle");
 const navActions = document.getElementById("navActions");
 
@@ -20,6 +21,90 @@ let elapsedSeconds = 0;
 let hintCell = null;
 let loadingGame = false;
 let paused = false;
+let audioContext = null;
+let soundEnabled = localStorage.getItem("sound_enabled") !== "false";
+
+function unlockAudio(){
+  if(!soundEnabled) return;
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if(!AudioContextClass) return;
+  if(!audioContext) audioContext = new AudioContextClass();
+  if(audioContext.state === "suspended") audioContext.resume().catch(() => {});
+}
+
+function playTone(frequency, endFrequency, duration, waveform = "sine", volume = 0.045, delay = 0){
+  if(!audioContext || audioContext.state !== "running") return;
+  const start = audioContext.currentTime + delay;
+  const oscillator = audioContext.createOscillator();
+  const envelope = audioContext.createGain();
+  oscillator.type = waveform;
+  oscillator.frequency.setValueAtTime(frequency, start);
+  if(endFrequency) oscillator.frequency.exponentialRampToValueAtTime(endFrequency, start + duration);
+  envelope.gain.setValueAtTime(0.0001, start);
+  envelope.gain.exponentialRampToValueAtTime(volume, start + Math.min(0.012, duration / 3));
+  envelope.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+  oscillator.connect(envelope);
+  envelope.connect(audioContext.destination);
+  oscillator.start(start);
+  oscillator.stop(start + duration + 0.02);
+}
+
+function playSound(name){
+  if(!soundEnabled) return;
+  unlockAudio();
+  if(!audioContext || audioContext.state !== "running") return;
+  switch(name){
+    case "start":
+      playTone(440, 550, 0.12, "sine", 0.035, 0);
+      playTone(660, 780, 0.16, "sine", 0.04, 0.11);
+      break;
+    case "reveal":
+      playTone(560, 430, 0.075, "sine", 0.025);
+      break;
+    case "flag":
+      playTone(720, 900, 0.09, "triangle", 0.035);
+      break;
+    case "unflag":
+      playTone(520, 350, 0.09, "triangle", 0.03);
+      break;
+    case "mine":
+      playTone(190, 58, 0.42, "sawtooth", 0.07);
+      playTone(105, 48, 0.28, "square", 0.025, 0.08);
+      break;
+    case "win":
+      playTone(523, 659, 0.16, "triangle", 0.04, 0);
+      playTone(659, 784, 0.16, "triangle", 0.04, 0.14);
+      playTone(784, 1047, 0.28, "triangle", 0.045, 0.28);
+      break;
+    case "hint":
+      playTone(880, 1175, 0.12, "sine", 0.035);
+      break;
+    case "pause":
+      playTone(420, 300, 0.11, "sine", 0.03);
+      break;
+    case "resume":
+      playTone(440, 660, 0.12, "sine", 0.03);
+      break;
+    case "toggle":
+      playTone(620, 820, 0.1, "sine", 0.03);
+      break;
+    default:
+      break;
+  }
+}
+
+function updateSoundButton(){
+  btnSound.textContent = soundEnabled ? "Sonido: Sí" : "Sonido: No";
+  btnSound.setAttribute("aria-label", soundEnabled ? "Desactivar sonido" : "Activar sonido");
+  btnSound.setAttribute("aria-pressed", String(soundEnabled));
+}
+
+function toggleSound(){
+  soundEnabled = !soundEnabled;
+  localStorage.setItem("sound_enabled", String(soundEnabled));
+  updateSoundButton();
+  if(soundEnabled) playSound("toggle");
+}
 
 function closeMenu(){
   navActions.classList.remove("is-open");
@@ -268,6 +353,7 @@ async function newGame(){
     render(json.state);
     btnNew.textContent = "Nueva partida";
     closeMenu();
+    playSound("start");
     startTimer();
   }catch(err){
     setStatus(`No se pudo iniciar: ${err.message}`);
@@ -278,8 +364,15 @@ async function newGame(){
 
 async function onReveal(r, c){
   try{
+    const previousState = currentState;
     const json = await apiPost("/api/reveal", { r, c });
-    render(json.state);
+    const nextState = json.state;
+    if(nextState.over){
+      playSound(nextState.win ? "win" : "mine");
+    }else if(nextState.revealedCount > (previousState?.revealedCount ?? 0)){
+      playSound("reveal");
+    }
+    render(nextState);
   }catch(err){
     setStatus(err.message);
   }
@@ -287,7 +380,10 @@ async function onReveal(r, c){
 
 async function onToggleFlag(r, c){
   try{
+    const wasFlagged = Boolean(currentState?.grid?.[r]?.[c]?.flagged);
     const json = await apiPost("/api/toggle-flag", { r, c });
+    const isFlagged = Boolean(json.state.grid?.[r]?.[c]?.flagged);
+    if(wasFlagged !== isFlagged) playSound(isFlagged ? "flag" : "unflag");
     render(json.state);
   }catch(err){
     setStatus(err.message);
@@ -312,6 +408,7 @@ function describeCell(cell){
 function togglePause(){
   if(!currentState || currentState.over) return;
   paused = !paused;
+  playSound(paused ? "pause" : "resume");
   btnPause.textContent = paused ? "Reanudar" : "Pausar";
   setStatus(paused ? "Pausa activa" : "En juego");
   render(currentState);
@@ -333,6 +430,7 @@ function askHint(){
   hintCell = getAiHint(currentState);
   if(hintCell){
     setStatus(`Pista IA: probá en fila ${hintCell.r + 1}, columna ${hintCell.c + 1}`);
+    playSound("hint");
     render(currentState);
   }
 }
@@ -348,7 +446,10 @@ navActions.addEventListener("click", (event) => {
 });
 btnHint.addEventListener("click", () => askHint());
 btnPause.addEventListener("click", () => togglePause());
+btnSound.addEventListener("click", () => toggleSound());
 btnTheme.addEventListener("click", () => toggleTheme());
+document.addEventListener("pointerdown", unlockAudio, { capture: true });
+document.addEventListener("keydown", unlockAudio, { capture: true });
 difficultyEl.addEventListener("change", () => {
   renderBestTime();
   setStatus(currentState ? "Dificultad seleccionada. Iniciá una nueva partida para aplicarla." : "Listo para comenzar");
@@ -369,5 +470,6 @@ window.addEventListener("keydown", (ev) => {
 const savedTheme = localStorage.getItem("theme");
 if(savedTheme) document.body.dataset.theme = savedTheme;
 renderBestTime();
+updateSoundButton();
 setStatus("Listo");
 setLoadingUi(false);
